@@ -18,7 +18,7 @@ public enum ShapeRecognitionEngine {
         let minX = result.map(\.x).min()!, maxX = result.map(\.x).max()!
         let minY = result.map(\.y).min()!, maxY = result.map(\.y).max()!
         let size = max(maxX-minX,maxY-minY)
-        guard size > 0.001 else { return nil }
+        guard size >= 0.08 else { return nil }
         return result.map { Point(($0.x-minX)/size, ($0.y-minY)/size) }
     }
     public static func similarity(_ a: [Point], _ b: [Point]) -> Double {

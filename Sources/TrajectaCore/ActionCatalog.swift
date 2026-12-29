@@ -13,7 +13,7 @@ public enum ActionCatalog {
         key("back", "Back", 33), key("forward", "Forward", 30), key("reload", "Reload", 15), key("minimize", "Minimize Window", 46), key("fullScreen", "Full Screen", 3, ["control","command"]), key("lastApp", "Switch to Last App", 48),
         key("spotlight", "Spotlight", 49), key("mission", "Mission Control", 126, ["control"]), key("windows", "App Windows", 125, ["control"]), key("desktop", "Show Desktop", 103, []),
         key("lock", "Lock Screen", 12, ["control","command"]), key("screenshot", "Full Screenshot", 20, ["command","shift"]), key("selection", "Selected Screenshot", 21, ["command","shift"]), key("clipboardShot", "Screenshot to Clipboard", 20, ["command","shift","control"]),
-        key("build", "Build", 11), key("run", "Run", 15), key("stop", "Stop", 47), key("definition", "Jump to Definition", 1, ["control","command"]), key("references", "Find References", 3, ["control","shift","command"]),
+        key("build", "Build", 11), key("run", "Run", 15), key("stop", "Stop", 47), key("definition", "Jump to Definition", 38, ["control","command"]), key("references", "Find References", 3, ["control","shift","command"]),
         key("newFolder", "New Folder", 45, ["command","shift"]), key("quickLook", "Quick Look", 49, []), key("rename", "Rename", 36, []), key("info", "Get Info", 34), key("trash", "Move to Trash", 51), key("reader", "Reader", 15, ["command","shift"]),
         Action(id: "mute", name: "Mute", icon: "speaker.slash", kind: .media, argument: "mute"),
         Action(id: "volumeUp", name: "Volume Up", icon: "speaker.plus", kind: .media, argument: "volumeUp"),

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 175" width="1000" height="175" role="img" aria-label="Trajecta Input and Safety Pipeline">
+  <defs>
+    <linearGradient id="pbg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#071014"/>
+      <stop offset="50%" stop-color="#0c1d24"/>
+      <stop offset="100%" stop-color="#071014"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15303a"/>
+      <stop offset="100%" stop-color="#0b1b22"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#5eead4" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.25"/>
+    </linearGradient>
+    <filter id="pglow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; font-weight: 600; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="175" rx="18" fill="url(#pbg)" stroke="#2dd4bf" stroke-opacity="0.2"/>
+
+  <!-- Connection track -->
+  <path id="pipe" d="M120 88 L880 88" stroke="url(#lineGrad)" stroke-width="2.5" stroke-dasharray="6 6"/>
+  <circle r="5" fill="#99f6e4" filter="url(#pglow)">
+    <animateMotion dur="3.6s" repeatCount="indefinite" path="M120 88 L880 88"/>
+  </circle>
+
+  <!-- Node 1 -->
+  <g transform="translate(28, 42)">
+    <rect x="0" y="6" width="160" height="86" rx="14" fill="#040c10"/>
+    <rect x="0" y="0" width="160" height="86" rx="14" fill="url(#card)" stroke="#2dd4bf" stroke-opacity="0.45"/>
+    <text x="80" y="34" text-anchor="middle" class="t" font-size="13" fill="#f0fdfa">Modifier Gate</text>
+    <text x="80" y="54" text-anchor="middle" class="m" font-size="10.5" fill="#99f6e4">Right ⌘ · 30s lease</text>
+    <text x="80" y="71" text-anchor="middle" class="m" font-size="9.5" fill="#cbd5e1" fill-opacity="0.7">Modifier before touch</text>
+  </g>
+
+  <!-- Node 2 -->
+  <g transform="translate(224, 42)">
+    <rect x="0" y="6" width="160" height="86" rx="14" fill="#040c10"/>
+    <rect x="0" y="0" width="160" height="86" rx="14" fill="url(#card)" stroke="#2dd4bf" stroke-opacity="0.45"/>
+    <text x="80" y="34" text-anchor="middle" class="t" font-size="13" fill="#f0fdfa">ContactReader</text>
+    <text x="80" y="54" text-anchor="middle" class="m" font-size="10.5" fill="#99f6e4">verified_targets[]</text>
+    <text x="80" y="71" text-anchor="middle" class="m" font-size="9.5" fill="#cbd5e1" fill-opacity="0.7">--probe-unverified</text>
+  </g>
+
+  <!-- Node 3 -->
+  <g transform="translate(420, 42)">
+    <rect x="0" y="6" width="160" height="86" rx="14" fill="#040c10"/>
+    <rect x="0" y="0" width="160" height="86" rx="14" fill="url(#card)" stroke="#2dd4bf" stroke-opacity="0.55"/>
+    <text x="80" y="34" text-anchor="middle" class="t" font-size="13" fill="#f0fdfa">ControlPadEngine</text>
+    <text x="80" y="54" text-anchor="middle" class="m" font-size="10.5" fill="#99f6e4">size ≥ 0.08 · 64 pts</text>
+    <text x="80" y="71" text-anchor="middle" class="m" font-size="9.5" fill="#cbd5e1" fill-opacity="0.7">1-contact · lift commit</text>
+  </g>
+
+  <!-- Node 4 -->
+  <g transform="translate(616, 42)">
+    <rect x="0" y="6" width="160" height="86" rx="14" fill="#040c10"/>
+    <rect x="0" y="0" width="160" height="86" rx="14" fill="url(#card)" stroke="#2dd4bf" stroke-opacity="0.45"/>
+    <text x="80" y="34" text-anchor="middle" class="t" font-size="13" fill="#f0fdfa">AppState Guard</text>
+    <text x="80" y="54" text-anchor="middle" class="m" font-size="10.5" fill="#99f6e4">sentValues flush</text>
+    <text x="80" y="71" text-anchor="middle" class="m" font-size="9.5" fill="#cbd5e1" fill-opacity="0.7">Allow globally opt-in</text>
+  </g>
+
+  <!-- Node 5 -->
+  <g transform="translate(812, 42)">
+    <rect x="0" y="6" width="160" height="86" rx="14" fill="#040c10"/>
+    <rect x="0" y="0" width="160" height="86" rx="14" fill="url(#card)" stroke="#5eead4" stroke-opacity="0.65"/>
+    <text x="80" y="34" text-anchor="middle" class="t" font-size="13" fill="#f0fdfa">ActionDispatcher</text>
+    <text x="80" y="54" text-anchor="middle" class="m" font-size="10.5" fill="#99f6e4">Keys · Media · Vol</text>
+    <text x="80" y="71" text-anchor="middle" class="m" font-size="9.5" fill="#cbd5e1" fill-opacity="0.7">URL · File · Shortcut</text>
+  </g>
+</svg>

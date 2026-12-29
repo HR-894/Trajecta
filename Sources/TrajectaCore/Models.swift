@@ -68,7 +68,20 @@ public struct PadButton: Codable, Equatable, Identifiable, Sendable {
     public var icon: String
     public var width: Double = 1
     public var action: Action
-    public init(_ action: Action) { self.action = action; label = action.name; icon = action.icon }
+    public var allowGlobal = false
+    public init(_ action: Action, allowGlobal: Bool = false) {
+        self.action = action; label = action.name; icon = action.icon; self.allowGlobal = allowGlobal
+    }
+    enum CodingKeys: String, CodingKey { case id, label, icon, width, action, allowGlobal }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        action = try c.decode(Action.self, forKey: .action)
+        label = try c.decodeIfPresent(String.self, forKey: .label) ?? action.name
+        icon = try c.decodeIfPresent(String.self, forKey: .icon) ?? action.icon
+        width = try c.decodeIfPresent(Double.self, forKey: .width) ?? 1
+        allowGlobal = try c.decodeIfPresent(Bool.self, forKey: .allowGlobal) ?? false
+    }
 }
 public enum SliderSide: String, Codable, CaseIterable, Identifiable, Sendable {
     case left, right, bottom
@@ -112,7 +125,7 @@ public struct Layout: Codable, Equatable, Identifiable, Sendable {
     public var gestures: [GestureTemplate] = []
     public var confidence = 0.82
     public var margin = 0.08
-    public init(name: String = "Global", buttons: [PadButton] = ActionCatalog.media.map(PadButton.init)) { self.name = name; self.buttons = buttons }
+    public init(name: String = "Global", buttons: [PadButton] = ActionCatalog.media.map { PadButton($0) }) { self.name = name; self.buttons = buttons }
     public func slider(_ side: SliderSide) -> SliderConfiguration {
         switch side { case .left: left; case .right: right; case .bottom: bottom }
     }

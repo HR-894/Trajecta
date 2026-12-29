@@ -74,13 +74,38 @@ static int receive(Device device,const Prefix *p,int count,double timestamp,int 
     }
     return 0;
 }
+typedef struct {
+    const char *model;
+    const char *build;
+} VerifiedTarget;
+static const VerifiedTarget verified_targets[] = {
+    {"Mac17,3", "26C91"},
+};
+static bool is_verified_target(const char *model, const char *build) {
+    size_t count = sizeof(verified_targets) / sizeof(verified_targets[0]);
+    for (size_t i = 0; i < count; i++) {
+        if (!strcmp(model, verified_targets[i].model) &&
+            !strcmp(build, verified_targets[i].build)) {
+            return true;
+        }
+    }
+    return false;
+}
 #define LOAD(name,type) __typeof__((type)0) name=(type)dlsym(handle,#name); if(!name){fprintf(stderr,"Missing " #name "\n");return 3;}
 int main(int argc,char**argv) {
-    probe=argc==2 && !strcmp(argv[1],"--probe");
+    bool allow_unverified=argc==2 && !strcmp(argv[1],"--probe-unverified");
+    probe=allow_unverified || (argc==2 && !strcmp(argv[1],"--probe"));
     char model[128]={0}; size_t length=sizeof model;
-    if(sysctlbyname("hw.model",model,&length,NULL,0) || strcmp(model,"Mac17,3")) return 2;
+    if(sysctlbyname("hw.model",model,&length,NULL,0)) return 2;
     char build[64]={0}; length=sizeof build;
-    if(sysctlbyname("kern.osversion",build,&length,NULL,0) || strcmp(build,"26C91")) return 2;
+    if(sysctlbyname("kern.osversion",build,&length,NULL,0)) return 2;
+    if(!is_verified_target(model,build)) {
+        if(!allow_unverified) {
+            fprintf(stderr,"Unverified target model=%s build=%s. Developers can test read-only with --probe-unverified before adding to verified_targets.\n",model,build);
+            return 2;
+        }
+        fprintf(stderr,"WARNING: Running read-only probe on unverified target model=%s build=%s. Do not stream until verified and added to verified_targets.\n",model,build);
+    }
     void *handle=dlopen("/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport",RTLD_LOCAL|RTLD_NOW);
     if(!handle) return 3;
     LOAD(MTDeviceCreateList,CFArrayRef(*)(void))

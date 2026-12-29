@@ -4,17 +4,36 @@ import TrajectaCore
 
 struct MainView: View {
     @Bindable var state: AppState
+    @State private var updateChecker = UpdateChecker()
     private let sections = ["Overview","Control Pad","Sliders","Buttons","Drawn Gestures","App Layouts","Templates","Appearance","Permissions","Advanced","About"]
     private let icons = ["square.grid.2x2","rectangle.and.hand.point.up.left","slider.horizontal.3","rectangle.split.3x1","scribble.variable","app.badge","square.stack.3d.up","paintpalette","lock.shield","gearshape.2","info.circle"]
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading,spacing: 4) {
-                Label("Trajecta",systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.title2.weight(.semibold)).padding(.top,24).padding(.horizontal,18)
+                HStack(spacing: 11) {
+                    Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                        .font(.system(size: 17,weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 36,height: 36)
+                        .background(
+                            LinearGradient(colors: [.teal, Color(red: 0.1, green: 0.43, blue: 0.48)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 11)
+                        )
+                        .shadow(color: .teal.opacity(0.28), radius: 8, y: 3)
+                    Text("Trajecta").font(.title2.weight(.semibold))
+                }
+                .padding(.top,24)
+                .padding(.horizontal,18)
                 Text("Every gesture has a path.").font(.caption).foregroundStyle(.secondary).padding(.horizontal,18).padding(.bottom,20)
                 List(selection: $state.section) {
                     ForEach(Array(sections.enumerated()),id: \.element) { index,name in Label(name,systemImage: icons[index]).tag(name).padding(.vertical,5) }
                 }.listStyle(.sidebar)
-                Label("Experimental input",systemImage: "circle.lefthalf.filled").font(.caption).foregroundStyle(.secondary).padding(18)
+                HStack(spacing: 8) {
+                    Circle().fill(.orange).frame(width: 7,height: 7)
+                    Text("Experimental input").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal,18)
+                .padding(.vertical,14)
             }.navigationSplitViewColumnWidth(225)
         } detail: {
             VStack(spacing: 0) {
@@ -24,8 +43,12 @@ struct MainView: View {
                         Text(subtitle).font(.callout).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Circle().fill(state.engine.held ? .teal : .secondary.opacity(0.4)).frame(width: 8,height: 8)
-                    Text(state.engine.held ? "Modifier held" : "Standby").font(.caption)
+                    Label(state.engine.held ? "Modifier held" : "Standby",systemImage: state.engine.held ? "waveform.path" : "circle.dotted")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(state.engine.held ? .teal : .secondary)
+                        .padding(.horizontal,12)
+                        .padding(.vertical,7)
+                        .background(state.engine.held ? Color.teal.opacity(0.1) : Color.secondary.opacity(0.08),in: Capsule())
                 }.padding(28)
                 Divider()
                 ScrollView {
@@ -33,7 +56,12 @@ struct MainView: View {
                         if !state.settings.onboardingComplete { onboarding }
                         content
                     }.padding(28).frame(maxWidth: 980,alignment: .leading).frame(maxWidth: .infinity)
-                }.background(.quaternary.opacity(0.3))
+                }.background {
+                    ZStack {
+                        Color(nsColor: .windowBackgroundColor)
+                        LinearGradient(colors: [Color.teal.opacity(0.035), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+                }
                 Divider()
                 HStack { Image(systemName: "info.circle").foregroundStyle(.teal); Text(state.message).font(.caption).textSelection(.enabled); Spacer() }.padding(14).frame(minHeight: 48)
             }
@@ -84,13 +112,55 @@ struct MainView: View {
         VStack(alignment: .leading,spacing: 20) {
             HStack(alignment: .top,spacing: 20) {
                 VStack(alignment: .leading,spacing: 16) {
-                    Label("A little space.\nA lot of control.",systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.title.weight(.medium))
-                    Text("Sliders at the edges. Actions at the top. Your gestures in the centre.").foregroundStyle(.secondary)
+                    Label("A MORE INTENTIONAL\nTRACKPAD.",systemImage: "sparkles")
+                        .font(.system(size: 11,weight: .bold,design: .rounded))
+                        .tracking(1.5)
+                        .foregroundStyle(.mint.opacity(0.9))
+                    Text("Make every gesture\nfeel effortless.")
+                        .font(.system(size: 30,weight: .semibold,design: .rounded))
+                        .tracking(-0.7)
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false,vertical: true)
+                    Text("Shape your controls. Keep your flow.")
+                        .font(.callout)
+                        .foregroundStyle(.white.opacity(0.72))
                     Toggle("Enable Trajecta",isOn: $state.settings.enabled).onChange(of: state.settings.enabled) { state.settingsChanged() }
-                    Button("Open Control Pad Preview") { state.section = "Control Pad" }.buttonStyle(.borderedProminent).tint(.teal)
+                        .tint(.mint)
+                        .foregroundStyle(.white)
+                    Button("Explore the control pad",systemImage: "arrow.up.right") { state.section = "Control Pad" }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.teal)
                 }.frame(maxWidth: .infinity,alignment: .leading)
-                PadArtwork(layout: state.layout).frame(width: 300,height: 205)
-            }.padding(24).background(.background,in: RoundedRectangle(cornerRadius: 18))
+                PadArtwork(layout: state.layout,respondsToHover: true)
+                    .frame(width: 320,height: 220)
+            }
+            .padding(26)
+            .background {
+                RoundedRectangle(cornerRadius: 22)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.075, green: 0.16, blue: 0.19),
+                                Color(red: 0.055, green: 0.095, blue: 0.13),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(alignment: .topTrailing) {
+                        Circle()
+                            .fill(Color.teal.opacity(0.12))
+                            .frame(width: 210,height: 210)
+                            .blur(radius: 38)
+                            .offset(x: 55,y: -95)
+                            .clipShape(RoundedRectangle(cornerRadius: 22))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22)
+                            .stroke(.white.opacity(0.12),lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.14),radius: 18,y: 9)
+            }
             GroupBox("Status") {
                 Grid(alignment: .leading,horizontalSpacing: 40,verticalSpacing: 14) {
                     row("Input backend", state.hardwareStatus)
@@ -201,6 +271,58 @@ struct MainView: View {
             Text("Trajecta").font(.largeTitle.weight(.semibold))
             Text("Every gesture has a path.").font(.title3).foregroundStyle(.secondary)
             Text("0.1 · Development milestone\nNative Swift 6 · macOS 14+ · MIT License")
+            GroupBox("Software Updates") {
+                VStack(alignment: .leading,spacing: 12) {
+                    HStack(spacing: 10) {
+                        Button("Check for Updates",systemImage: "arrow.clockwise") {
+                            updateChecker.checkForUpdates()
+                        }
+                        .disabled(updateChecker.isChecking || updateChecker.isDownloading)
+
+                        if updateChecker.isChecking || updateChecker.isDownloading {
+                            ProgressView()
+                                .controlSize(.small)
+                        }
+
+                        if updateChecker.isUpdateAvailable, updateChecker.downloadAssetName != nil {
+                            Button("Download \(updateChecker.releaseVersion ?? "Update")",systemImage: "arrow.down.circle") {
+                                updateChecker.downloadUpdate()
+                            }
+                            .disabled(updateChecker.isChecking || updateChecker.isDownloading)
+                        }
+
+                        if let downloadedFile = updateChecker.downloadedFile {
+                            Button("Show in Finder",systemImage: "folder") {
+                                NSWorkspace.shared.activateFileViewerSelecting([downloadedFile])
+                            }
+                        }
+                    }
+
+                    Text(updateChecker.statusMessage)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+
+                    if let releaseNotes = updateChecker.releaseNotes, !releaseNotes.isEmpty {
+                        Text("Release notes")
+                            .font(.headline)
+                        ScrollView {
+                            Text(releaseNotes)
+                                .frame(maxWidth: .infinity,alignment: .leading)
+                                .textSelection(.enabled)
+                        }
+                        .frame(maxHeight: 140)
+                        .padding(10)
+                        .background(.quaternary.opacity(0.35),in: RoundedRectangle(cornerRadius: 10))
+                    }
+
+                    Text("Checks run only when you click. Downloads go to Downloads and are never installed automatically.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity,alignment: .leading)
+            }
             Divider()
             Text("Local by design. No account, subscription, analytics, telemetry, or raw touch history. Layouts and normalized training samples stay in ~/Library/Application Support/Trajecta/.")
             Text("This build is not ready for a public hardware release. Global input is experimental and limited to the tested Mac and OS build. See README and Docs for the exact scope.").foregroundStyle(.secondary)

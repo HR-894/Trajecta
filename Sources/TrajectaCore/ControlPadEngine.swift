@@ -21,6 +21,7 @@ public struct ControlPadEngine: Sendable {
     public private(set) var state = PadState.inactive
     public private(set) var path: [Point] = []
     public private(set) var held = false
+    public private(set) var lastActionAllowedGlobally = false
     private var contactID: Int?
     private var zone: Zone?
     private var start = Point(0,0)
@@ -37,13 +38,14 @@ public struct ControlPadEngine: Sendable {
         else { cancel(); state = .returningToNormal; state = .inactive }
     }
     public mutating func cancel() {
-        state = .cancelling; contactID = nil; zone = nil; path.removeAll(keepingCapacity: true); lastValue = nil; mustLift = true
+        state = .cancelling; contactID = nil; zone = nil; path.removeAll(keepingCapacity: true); lastValue = nil; lastActionAllowedGlobally = false; mustLift = true
         state = held ? .waitingForTouch : .inactive
     }
     public mutating func reset() { held = false; activeContacts = []; lastTimestamp = -.infinity; cancel(); state = .inactive }
     public mutating func process(_ frame: TouchFrame, layout: Layout, sliderOrigin: Double? = nil) -> [EngineOutput] {
         guard frame.timestamp.isFinite, frame.timestamp > lastTimestamp else { return [] }
         lastTimestamp = frame.timestamp
+        lastActionAllowedGlobally = false
         let live = frame.contacts.filter { $0.phase != .ended && $0.phase != .cancelled }
         activeContacts = Set(live.map(\.id))
         guard frame.contacts.allSatisfy({ $0.point.isValid }), Set(frame.contacts.map(\.id)).count == frame.contacts.count else { cancel(); return [] }
@@ -55,7 +57,11 @@ public struct ControlPadEngine: Sendable {
             if contact.phase == .ended {
                 var outputs: [EngineOutput] = []
                 switch zone {
-                case .button(let i): if layout.buttons.indices.contains(i), ZoneDetector.zone(at: contact.point, layout: layout) == .button(i) { outputs = [.action(layout.buttons[i].action)] }
+                case .button(let i):
+                    if layout.buttons.indices.contains(i), ZoneDetector.zone(at: contact.point, layout: layout) == .button(i) {
+                        lastActionAllowedGlobally = layout.buttons[i].allowGlobal
+                        outputs = [.action(layout.buttons[i].action)]
+                    }
                 case .center:
                     path.append(contact.point)
                     if let match = ShapeRecognitionEngine.recognize(path, templates: layout.gestures, threshold: layout.confidence, margin: layout.margin) { outputs = [.action(match.template.action)] }

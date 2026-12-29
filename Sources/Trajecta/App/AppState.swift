@@ -34,6 +34,7 @@ import TrajectaCore
     var trainingPath: [Point] = []
     var lastPath: [Point] = []
     var sliderValues: [SliderSide:Double] = [:]
+    private var sentValues: [SliderSide:Double] = [:]
     var storageBlocked = false
     let enhanced = EnhancedMultitouchBackend()
     let publicBackend = PublicInputBackend()
@@ -88,6 +89,7 @@ import TrajectaCore
             self.engine.setModifier(self.held)
             self.lastPath = []
             self.sliderValues = [:]
+            self.sentValues = [:]
             self.message = "Interaction cancelled · lift all fingers"
             self.updateOverlay()
         }
@@ -152,13 +154,13 @@ import TrajectaCore
         }
         held = value
         engine.setModifier(settings.enabled && (liveSession || (localMode && (value || simulateHold))))
-        if engine.held { updateOverlay() } else { overlay.hide(); lastPath = []; sliderValues = [:] }
+        if engine.held { updateOverlay() } else { overlay.hide(); lastPath = []; sliderValues = [:]; sentValues = [:] }
     }
     func updateSimulationHold() { setHeld(held) }
     func cancel() {
         earliestFrame = ProcessInfo.processInfo.systemUptime
         enhanced.interrupt()
-        simulateHold = false; held = false; monitor.reset(); engine.reset(); trainingPath = []; lastPath = []; sliderValues = [:]; overlay.hide()
+        simulateHold = false; held = false; monitor.reset(); engine.reset(); trainingPath = []; lastPath = []; sliderValues = [:]; sentValues = [:]; overlay.hide()
     }
     func save() {
         guard !storageBlocked else { return }
@@ -167,6 +169,13 @@ import TrajectaCore
     func settingsChanged() {
         monitor.required = settings.activation; restartHardware(); save()
     }
+    private func flush(_ side: SliderSide, _ config: SliderConfiguration) throws {
+        guard let value = sliderValues[side] else { return }
+        let previous = sentValues[side] ?? (config.minimum + config.maximum) / 2
+        guard value != previous else { return }
+        try dispatcher.slider(config.actionID, value: value, previous: previous)
+        sentValues[side] = value
+    }
     func process(_ frame: TouchFrame, hardware: Bool = false) {
         guard settings.enabled, hardware == liveSession, hardware || localMode else { return }
         let layout = hardware ? activeLayout : self.layout
@@ -174,40 +183,56 @@ import TrajectaCore
         if hardware && frame.contacts.first?.phase == .began { liveInteractions += 1 }
         let previousState = engine.state
         var baseline: Double?
-        if executeActions, engine.held, let first = frame.contacts.first, first.phase == .began,
-           case .slider(let side) = ZoneDetector.zone(at: first.point,layout: layout),
-           layout.slider(side).actionID == "volume" {
-            do { baseline = try dispatcher.currentVolume() }
-            catch {
-                message = error.localizedDescription
-                updateOverlay()
-                return
+        var beganSliderSide: SliderSide?
+        if engine.held, let first = frame.contacts.first, first.phase == .began,
+           case .slider(let side) = ZoneDetector.zone(at: first.point,layout: layout) {
+            beganSliderSide = side
+            if executeActions, layout.slider(side).actionID == "volume" {
+                do { baseline = try dispatcher.currentVolume() }
+                catch {
+                    message = error.localizedDescription
+                    updateOverlay()
+                    return
+                }
             }
         }
         let outputs = engine.process(frame, layout: layout, sliderOrigin: baseline)
-        if previousState == .waitingForTouch && engine.state == .touchingSlider { sliderValues = [:] }
+        if previousState == .waitingForTouch && engine.state == .touchingSlider {
+            sliderValues = [:]
+            sentValues = [:]
+            if let beganSliderSide, let baseline { sentValues[beganSliderSide] = baseline }
+        }
         for output in outputs {
             switch output {
             case .action(let action):
                 message = "\(executeActions ? "Action" : "Preview"): \(action.name)"
-                if hardware && [.shortcut,.openApplication,.openFile,.openURL,.text].contains(action.kind) {
-                    message = "Custom execution requires local preview confirmation"
+                if hardware && [.shortcut,.openApplication,.openFile,.openURL,.text].contains(action.kind) && !engine.lastActionAllowedGlobally {
+                    message = "Enable \"Allow globally\" on this button to run it in global mode."
                 } else if executeActions {
                     do { try dispatcher.execute(action) } catch { message = error.localizedDescription }
                 }
             case .slider(let side, let value):
                 let config = layout.slider(side)
-                let previous = sliderValues[side] ?? (config.minimum+config.maximum)/2
                 sliderValues[side] = value
                 message = "\(side.rawValue.capitalized) · \(config.actionID) · \(Int(value*100))%"
                 if !ActionCatalog.sliderAvailable(config.actionID) { message = "\(config.actionID) is unavailable on this backend." }
                 else if executeActions && frame.timestamp-lastSliderAction >= 0.06 {
-                    do { try dispatcher.slider(config.actionID, value: value, previous: previous); lastSliderAction = frame.timestamp }
+                    do { try flush(side, config); lastSliderAction = frame.timestamp }
                     catch { message = error.localizedDescription }
                 }
                 if config.haptics { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
             case .unknownGesture: message = "Unknown or ambiguous gesture — no action executed."
             }
+        }
+        if executeActions, previousState == .touchingSlider, engine.state == .waitingForTouch,
+           frame.contacts.count == 1, frame.contacts[0].phase == .ended {
+            for side in Array(sliderValues.keys) {
+                let config = layout.slider(side)
+                guard ActionCatalog.sliderAvailable(config.actionID) else { continue }
+                do { try flush(side, config) }
+                catch { message = error.localizedDescription }
+            }
+            sentValues = [:]
         }
         if (frame.timestamp-lastVisualUpdate >= 1.0/60 && !engine.path.isEmpty) || !outputs.isEmpty || previousState != engine.state {
             lastVisualUpdate = frame.timestamp; lastPath = engine.path; updateOverlay()
@@ -250,7 +275,13 @@ import TrajectaCore
     func importLayout() {
         let panel = NSOpenPanel(); panel.allowedContentTypes = [.json]; panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do { var imported = try Persistence.decodeLayout(Data(contentsOf: url)); imported.id = UUID(); settings.layouts.append(imported); selectedLayoutID = imported.id; save(); message = "Imported layout. Actions only run when explicitly enabled." }
+        do {
+            var imported = try Persistence.decodeLayout(Data(contentsOf: url))
+            imported.id = UUID()
+            for i in imported.buttons.indices { imported.buttons[i].allowGlobal = false }
+            settings.layouts.append(imported); selectedLayoutID = imported.id; save()
+            message = "Imported layout. \"Allow globally\" is off for all buttons."
+        }
         catch { message = error.localizedDescription }
     }
     func exportLayout() {

@@ -70,7 +70,21 @@ struct ButtonEditor: View {
                             Button { move(index,1) } label: { Image(systemName: "arrow.down") }.disabled(index == state.layout.buttons.count-1)
                             Button(role: .destructive) { state.layout.buttons.remove(at: index); state.save() } label: { Image(systemName: "trash") }.disabled(state.layout.buttons.count == 1)
                         }
-                        ActionEditor(action: binding.action)
+                        ActionEditor(action: Binding(
+                            get: { binding.wrappedValue.action },
+                            set: { new in
+                                var b = binding.wrappedValue
+                                if b.label == b.action.name { b.label = new.name }
+                                if b.icon == b.action.icon { b.icon = new.icon }
+                                if b.action.id != new.id { b.allowGlobal = false }
+                                b.action = new
+                                binding.wrappedValue = b
+                            }
+                        ))
+                        if [.openURL,.openFile,.openApplication,.text,.shortcut].contains(binding.wrappedValue.action.kind) {
+                            Toggle("Allow globally",isOn: binding.allowGlobal)
+                            Text("Allows this action to run outside Trajecta while your activation key is held. Imported layouts turn this off.").font(.caption).foregroundStyle(.secondary)
+                        }
                         if state.layout.buttons.count <= 3 { HStack { Text("Relative width"); Slider(value: binding.width,in: 0.25...3) } }
                     }.padding(12)
                 }.dropDestination(for: String.self) { items,_ in

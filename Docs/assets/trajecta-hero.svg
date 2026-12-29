@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="Trajecta 3D Animated Control Pad">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071014"/>
+      <stop offset="50%" stop-color="#0b1a21"/>
+      <stop offset="100%" stop-color="#081318"/>
+    </linearGradient>
+    <radialGradient id="orb1" cx="72%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#0d9488" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#071014" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2" cx="22%" cy="32%" r="36%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#071014" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="deckTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#19333d"/>
+      <stop offset="55%" stop-color="#10232b"/>
+      <stop offset="100%" stop-color="#0c1b22"/>
+    </linearGradient>
+    <linearGradient id="deckSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#13313b"/>
+      <stop offset="100%" stop-color="#071318"/>
+    </linearGradient>
+    <linearGradient id="deckRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#99f6e4" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#2dd4bf" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="sliderGlow" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="65%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="pathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="50%" stop-color="#99f6e4"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#99f6e4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <clipPath id="deckClip">
+      <rect x="0" y="0" width="380" height="250" rx="22"/>
+    </clipPath>
+    <style>
+      @media (prefers-reduced-motion: reduce) {
+        .anim { animation: none !important; }
+      }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: -1.5px; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 400; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="460" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="460" rx="24" fill="url(#orb1)">
+    <animate attributeName="opacity" values="0.75;1;0.75" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect width="1200" height="460" rx="24" fill="url(#orb2)"/>
+
+  <!-- Subtle perspective grid -->
+  <g stroke="#2dd4bf" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="360" x2="1200" y2="360"/>
+    <line x1="0" y1="395" x2="1200" y2="395"/>
+    <line x1="0" y1="435" x2="1200" y2="435"/>
+    <line x1="560" y1="330" x2="360" y2="460"/>
+    <line x1="680" y1="330" x2="600" y2="460"/>
+    <line x1="800" y1="330" x2="840" y2="460"/>
+    <line x1="920" y1="330" x2="1080" y2="460"/>
+    <line x1="1040" y1="330" x2="1200" y2="420"/>
+  </g>
+
+  <!-- Left Branding -->
+  <g transform="translate(68, 92)">
+    <!-- Mini logo mark -->
+    <rect x="0" y="0" width="46" height="46" rx="13" fill="#102933" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.2"/>
+    <path d="M13 33 C 18 16, 28 30, 34 13" fill="none" stroke="url(#pathGrad)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+    <circle cx="13" cy="33" r="3" fill="#2dd4bf"/>
+    <circle cx="34" cy="13" r="3" fill="#ffffff">
+      <animate attributeName="r" values="2.6;4;2.6" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+
+    <text x="0" y="108" class="title" font-size="62" fill="#f0fdfa">Trajecta</text>
+    <text x="2" y="146" class="sub" font-size="22" fill="#99f6e4" fill-opacity="0.88">Every gesture has a path.</text>
+    <text x="2" y="182" class="sub" font-size="14.5" fill="#cbd5e1" fill-opacity="0.78">Native macOS modifier-held trackpad control pad —</text>
+    <text x="2" y="203" class="sub" font-size="14.5" fill="#cbd5e1" fill-opacity="0.78">edge sliders, top action rows &amp; one-stroke gestures.</text>
+
+    <!-- Status Pills -->
+    <g transform="translate(0, 232)" class="mono" font-size="11.5">
+      <rect x="0" y="0" width="84" height="28" rx="14" fill="#102933" stroke="#2dd4bf" stroke-opacity="0.4"/>
+      <circle cx="16" cy="14" r="3.5" fill="#2dd4bf"/>
+      <text x="27" y="18" fill="#ccfbf1">Swift 6</text>
+
+      <rect x="94" y="0" width="102" height="28" rx="14" fill="#102933" stroke="#2dd4bf" stroke-opacity="0.32"/>
+      <text x="111" y="18" fill="#ccfbf1">macOS 14+</text>
+
+      <rect x="206" y="0" width="118" height="28" rx="14" fill="#102933" stroke="#2dd4bf" stroke-opacity="0.32"/>
+      <text x="223" y="18" fill="#ccfbf1">CI · macos-15</text>
+
+      <rect x="334" y="0" width="58" height="28" rx="14" fill="#102933" stroke="#2dd4bf" stroke-opacity="0.32"/>
+      <text x="351" y="18" fill="#ccfbf1">MIT</text>
+    </g>
+
+    <g transform="translate(0, 276)" class="mono" font-size="11" fill="#5eead4" fill-opacity="0.78">
+      <text x="2" y="0">EXPERIMENTAL GLOBAL · Mac17,3 / 26C91  ·  LOCAL PREVIEW EVERYWHERE</text>
+    </g>
+  </g>
+
+  <!-- Right 3D Floating Control Pad -->
+  <g transform="translate(650, 74)">
+    <!-- Ground floating shadow -->
+    <ellipse cx="220" cy="316" rx="188" ry="26" fill="#000000" fill-opacity="0.65" filter="url(#softShadow)">
+      <animate attributeName="rx" values="188;172;188" dur="5.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.68;0.42;0.68" dur="5.2s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="220" cy="314" rx="135" ry="14" fill="#2dd4bf" fill-opacity="0.14" filter="url(#softShadow)">
+      <animate attributeName="opacity" values="0.12;0.24;0.12" dur="5.2s" repeatCount="indefinite"/>
+    </ellipse>
+
+    <!-- Animated floating group -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,-13; 0,0" dur="5.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>
+
+      <!-- 3D extruded isometric deck transform -->
+      <g transform="translate(36, 46) matrix(0.96, -0.17, 0.24, 0.86, 0, 24)">
+        <!-- Lower extruded depth slab (multiple slices for smooth 3D bezel) -->
+        <rect x="0" y="22" width="380" height="250" rx="22" fill="#040b0e"/>
+        <rect x="0" y="18" width="380" height="250" rx="22" fill="#07151b" stroke="#0d3540" stroke-width="1"/>
+        <rect x="0" y="12" width="380" height="250" rx="22" fill="#0b2029"/>
+        <rect x="0" y="6" width="380" height="250" rx="22" fill="url(#deckSide)"/>
+
+        <!-- Top deck surface -->
+        <rect x="0" y="0" width="380" height="250" rx="22" fill="url(#deckTop)"/>
+
+        <!-- Clipped interior content -->
+        <g clip-path="url(#deckClip)">
+          <!-- Animated sweeping sheen -->
+          <rect x="-180" y="-20" width="140" height="300" fill="url(#sheen)" transform="skewX(-22)">
+            <animate attributeName="x" values="-220;520" dur="6.5s" repeatCount="indefinite"/>
+          </rect>
+
+          <!-- Top 3D action buttons -->
+          <g transform="translate(20, 18)">
+            <rect x="0" y="3" width="106" height="38" rx="10" fill="#040d11"/>
+            <rect x="0" y="0" width="106" height="38" rx="10" fill="#16303b" stroke="#5eead4" stroke-opacity="0.32"/>
+            <text x="53" y="23" text-anchor="middle" class="mono" font-size="11" fill="#ccfbf1">⏮ PREV</text>
+
+            <g transform="translate(117, 0)">
+              <rect x="0" y="3" width="106" height="38" rx="10" fill="#040d11"/>
+              <rect x="0" y="0" width="106" height="38" rx="10" fill="#183e47" stroke="#2dd4bf" stroke-opacity="0.7">
+                <animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="3.4s" repeatCount="indefinite"/>
+              </rect>
+              <text x="53" y="23" text-anchor="middle" class="mono" font-size="11" fill="#f0fdfa">⏯ PLAY</text>
+            </g>
+
+            <g transform="translate(234, 0)">
+              <rect x="0" y="3" width="106" height="38" rx="10" fill="#040d11"/>
+              <rect x="0" y="0" width="106" height="38" rx="10" fill="#16303b" stroke="#5eead4" stroke-opacity="0.32"/>
+              <text x="53" y="23" text-anchor="middle" class="mono" font-size="11" fill="#ccfbf1">NEXT ⏭</text>
+            </g>
+          </g>
+
+          <!-- Left edge slider (Volume) -->
+          <g transform="translate(20, 72)">
+            <rect x="0" y="0" width="44" height="156" rx="12" fill="#09181e" stroke="#2dd4bf" stroke-opacity="0.28"/>
+            <rect x="14" y="18" width="16" height="120" rx="8" fill="#0f2832"/>
+            <rect x="14" y="68" width="16" height="70" rx="8" fill="url(#sliderGlow)" filter="url(#glow)">
+              <animate attributeName="y" values="92;42;92" dur="4.2s" repeatCount="indefinite"/>
+              <animate attributeName="height" values="46;96;46" dur="4.2s" repeatCount="indefinite"/>
+            </rect>
+            <text x="22" y="149" text-anchor="middle" class="mono" font-size="7.5" fill="#99f6e4" fill-opacity="0.8">VOL</text>
+          </g>
+
+          <!-- Right edge slider (Scroll) -->
+          <g transform="translate(316, 72)">
+            <rect x="0" y="0" width="44" height="156" rx="12" fill="#09181e" stroke="#2dd4bf" stroke-opacity="0.28"/>
+            <rect x="14" y="18" width="16" height="120" rx="8" fill="#0f2832"/>
+            <rect x="14" y="48" width="16" height="90" rx="8" fill="url(#sliderGlow)" filter="url(#glow)">
+              <animate attributeName="y" values="46;104;46" dur="3.8s" repeatCount="indefinite"/>
+              <animate attributeName="height" values="92;34;92" dur="3.8s" repeatCount="indefinite"/>
+            </rect>
+            <text x="22" y="149" text-anchor="middle" class="mono" font-size="7.5" fill="#99f6e4" fill-opacity="0.8">SCR</text>
+          </g>
+
+          <!-- Center gesture canvas -->
+          <g transform="translate(76, 72)">
+            <rect x="0" y="0" width="228" height="156" rx="16" fill="#09171e" stroke="#2dd4bf" stroke-opacity="0.22" stroke-dasharray="4 4"/>
+            <text x="114" y="138" text-anchor="middle" class="mono" font-size="8.5" letter-spacing="1.8" fill="#99f6e4" fill-opacity="0.5">DRAW YOUR PATH</text>
+
+            <!-- Soft guide path -->
+            <path d="M40 96 C 68 24, 118 118, 152 46 S 184 84, 194 36" fill="none" stroke="#2dd4bf" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Animated glowing stroke -->
+            <path id="gesturePath" d="M40 96 C 68 24, 118 118, 152 46 S 184 84, 194 36"
+                  fill="none" stroke="url(#pathGrad)" stroke-width="4" stroke-linecap="round"
+                  stroke-dasharray="290" stroke-dashoffset="290" filter="url(#glow)">
+              <animate attributeName="stroke-dashoffset" values="290;0;0;290" keyTimes="0;0.55;0.82;1" dur="4.2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.95;1;0;0" keyTimes="0;0.7;0.92;1" dur="4.2s" repeatCount="indefinite"/>
+            </path>
+
+            <!-- Animated touch cursor orb -->
+            <circle r="6" fill="#ffffff" filter="url(#glow)">
+              <animateMotion dur="4.2s" repeatCount="indefinite" keyPoints="0;1;1;0" keyTimes="0;0.55;0.82;1" calcMode="linear">
+                <mpath href="#gesturePath"/>
+              </animateMotion>
+              <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.7;0.88;1" dur="4.2s" repeatCount="indefinite"/>
+            </circle>
+          </g>
+        </g>
+
+        <!-- Glowing glass rim -->
+        <rect x="0.75" y="0.75" width="378.5" height="248.5" rx="21.5" fill="none" stroke="url(#deckRim)" stroke-width="1.5"/>
+      </g>
+
+      <!-- Floating badge layer (extra parallax depth) -->
+      <g transform="translate(274, 22)">
+        <animateTransform attributeName="transform" additive="sum" type="translate" values="0,0; 0,-5; 0,0" dur="3.6s" repeatCount="indefinite"/>
+        <rect x="0" y="0" width="150" height="34" rx="17" fill="#0d242d" fill-opacity="0.92" stroke="#5eead4" stroke-opacity="0.55"/>
+        <circle cx="18" cy="17" r="4" fill="#2dd4bf" filter="url(#glow)">
+          <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+        <text x="30" y="21" class="mono" font-size="11" fill="#f0fdfa">⌃⌘J · 30/30 ✓</text>
+      </g>
+
+      <!-- Floating allow-global pill -->
+      <g transform="translate(8, 256)">
+        <animateTransform attributeName="transform" additive="sum" type="translate" values="0,0; 0,4; 0,0" dur="4.1s" repeatCount="indefinite"/>
+        <rect x="0" y="0" width="168" height="32" rx="16" fill="#0d242d" fill-opacity="0.92" stroke="#2dd4bf" stroke-opacity="0.48"/>
+        <text x="16" y="20" class="mono" font-size="10.5" fill="#99f6e4">Allow globally · opt-in</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Subtle outer frame -->
+  <rect x="0.75" y="0.75" width="1198.5" height="458.5" rx="23.25" fill="none" stroke="#2dd4bf" stroke-opacity="0.22" stroke-width="1.5"/>
+</svg>

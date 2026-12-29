@@ -108,6 +108,36 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(ShapeRecognitionEngine.normalize([Point(0.5,0.5)]))
         XCTAssertNil(ShapeRecognitionEngine.normalize([Point(0.5,0.5),Point(0.51,0.51)]))
         XCTAssertNil(ShapeRecognitionEngine.normalize([Point(0.5,0.5),Point(.infinity,0)]))
+        let jitter = (0..<40).map { i in Point(i % 2 == 0 ? 0.50 : 0.51, 0.50) }
+        XCTAssertNil(ShapeRecognitionEngine.normalize(jitter))
+    }
+    func testJumpToDefinitionKeyCode() {
+        let action = ActionCatalog.action("definition")
+        XCTAssertEqual(action.keyCode,38)
+        XCTAssertEqual(action.modifiers,["control","command"])
+    }
+    func testPadButtonAllowGlobalBackwardsCompatibilityAndEngineFlag() throws {
+        let action = ActionCatalog.action("url")
+        let legacyJSON = try JSONSerialization.data(withJSONObject: [
+            "id": UUID().uuidString,
+            "label": action.name,
+            "icon": action.icon,
+            "width": 1.0,
+            "action": try JSONSerialization.jsonObject(with: JSONEncoder().encode(action))
+        ])
+        let decoded = try JSONDecoder().decode(PadButton.self, from: legacyJSON)
+        XCTAssertFalse(decoded.allowGlobal)
+
+        var layout = Layout(buttons: [PadButton(action, allowGlobal: true)])
+        var engine = ControlPadEngine(); engine.setModifier(true)
+        _ = engine.process(frame(1,.began,Point(0.5,0.95)),layout: layout)
+        XCTAssertEqual(engine.process(frame(2,.ended,Point(0.5,0.95)),layout: layout),[.action(action)])
+        XCTAssertTrue(engine.lastActionAllowedGlobally)
+
+        layout.buttons[0].allowGlobal = false
+        _ = engine.process(frame(3,.began,Point(0.5,0.95)),layout: layout)
+        XCTAssertEqual(engine.process(frame(4,.ended,Point(0.5,0.95)),layout: layout),[.action(action)])
+        XCTAssertFalse(engine.lastActionAllowedGlobally)
     }
     func testRecognitionRejectsAmbiguityAndUnknown() throws {
         let sample = try XCTUnwrap(ShapeRecognitionEngine.normalize(path))
